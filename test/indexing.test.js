@@ -164,7 +164,7 @@ test('only indexed regular files inside the chosen folder can be opened', async 
   } catch { /* optional on restricted Windows policy */ }
   const engine = new SearchEngine();
   engine.setIndex({ root, files, passages: [] });
-  assert.equal(await resolveIndexedOpenPath(engine, 'inside'), fs.realpathSync(insideFile));
+  assert.equal(await resolveIndexedOpenPath(engine, 'inside'), fs.realpathSync.native(insideFile));
   assert.equal(await resolveIndexedOpenPath(engine, 'escape'), null);
   assert.equal(await resolveIndexedOpenPath(engine, 'absolute'), null);
   assert.equal(await resolveIndexedOpenPath(engine, 'missing'), null);
