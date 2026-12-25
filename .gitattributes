@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.pdf binary
+*.docx binary
+*.wav binary
+test/fixtures/harborlight-files/** -text
+THIRD-PARTY-NOTICES.txt -text

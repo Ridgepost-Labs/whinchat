@@ -1,0 +1,7 @@
+<html><body>
+<h1>Harborlight contact form</h1>
+<form action="/contact" method="post"><input name="email"><button>Send</button></form>
+<script>alert("demo script should never run"); document.body.innerHTML = "owned";</script>
+<img src="x" onerror="alert(1)">
+The website contact form uses a simple POST to the /contact page and stores no payment details.
+</body></html>

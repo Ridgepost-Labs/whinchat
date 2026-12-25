@@ -1,0 +1,85 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - name: Check tag matches package.json
+        shell: pwsh
+        run: |
+          $pkg = Get-Content -LiteralPath 'package.json' -Raw | ConvertFrom-Json
+          if ("v$($pkg.version)" -ne "${{ github.ref_name }}") {
+            throw "Tag ${{ github.ref_name }} does not match package.json version $($pkg.version)."
+          }
+      - name: Install packages
+        run: npm ci
+      - name: Get speech files
+        shell: pwsh
+        run: ./scripts/get-speech-files.ps1
+      - name: Run tests
+        run: npm test
+      - name: Build installer
+        run: npm run build:win
+      - name: Write SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $installer = Get-Item -LiteralPath 'dist\Whinchat-Setup-1.0.0.exe'
+          $hash = (Get-FileHash -LiteralPath $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText((Join-Path (Get-Location) 'dist\SHA256SUMS.txt'), "$hash  $($installer.Name)`n")
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: whinchat-windows-installer
+          path: |
+            dist/Whinchat-Setup-1.0.0.exe
+            dist/SHA256SUMS.txt
+          retention-days: 3
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: whinchat-windows-installer
+          path: release-artifacts
+      - name: Verify checksums
+        run: |
+          cd release-artifacts
+          sha256sum -c SHA256SUMS.txt
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: release-artifacts/Whinchat-Setup-1.0.0.exe
+      - name: Verify attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify release-artifacts/Whinchat-Setup-1.0.0.exe --repo "$GITHUB_REPOSITORY"
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            release-artifacts/Whinchat-Setup-1.0.0.exe \
+            release-artifacts/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft \
+            --title "Whinchat $GITHUB_REF_NAME" \
+            --notes-file "docs/release-notes/$GITHUB_REF_NAME.md"

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overlay</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="shell">
+    <header id="titlebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span id="appName"></span>
+      </div>
+      <div class="title-actions">
+        <span id="liveBadge" class="live-badge" hidden>Listening</span>
+        <button id="pinBtn" class="ghost-btn" type="button" aria-pressed="false" title="Keep these results still">Pin</button>
+        <button id="settingsBtn" class="ghost-btn" type="button">Settings</button>
+      </div>
+    </header>
+
+    <section id="lookupView">
+      <div class="lookup-top">
+        <form id="searchForm" class="search-row">
+          <input id="searchInput" type="text" maxlength="500" autocomplete="off" spellcheck="false" placeholder="Search your files" aria-label="Search your files">
+          <button id="searchBtn" class="primary-btn" type="submit">Search</button>
+        </form>
+        <button id="filesBtn" class="text-btn" type="button">Files</button>
+      </div>
+
+      <div class="call-bar">
+        <button id="listenBtn" class="listen-btn" type="button" aria-pressed="false">Start listening</button>
+        <span id="listenStatus" class="listen-status">Not listening</span>
+      </div>
+
+      <div id="healthNotice" class="health-notice" role="status" hidden></div>
+      <div id="meaningNote" class="meaning-note" role="status" hidden></div>
+
+      <div id="heardRow" class="heard-row" hidden>
+        <span class="eyebrow">Heard</span>
+        <span id="heardText" class="heard-text"></span>
+      </div>
+      <div id="resultMeta" class="result-meta"></div>
+
+      <div class="content-wrap">
+        <button id="pendingBanner" class="pending-banner" type="button" hidden>New question heard</button>
+        <div id="results" class="results" aria-live="polite"></div>
+        <div id="emptyState" class="empty-state">
+          <div class="pocket-art" aria-hidden="true"><span></span></div>
+          <p class="empty-title">Your files, quoted in the moment.</p>
+          <p class="empty-copy">Pick a folder in Settings. The overlay shows exact passages from your own files, with the file name and page or heading.</p>
+          <p class="empty-rule">No AI answers. No summaries. Nothing leaves this PC.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="settingsView" hidden>
+      <div class="settings-head">
+        <button id="backBtn" class="ghost-btn" type="button">Back</button>
+        <h2>Settings</h2>
+        <span class="grow"></span>
+        <span id="versionTag" class="version-tag"></span>
+      </div>
+      <div class="settings-scroll">
+        <div class="setting-card">
+          <div class="card-title">Files</div>
+          <div id="folderPath" class="folder-path">No folder chosen</div>
+          <div class="row gap">
+            <button id="chooseFolderBtn" class="primary-btn" type="button">Choose folder</button>
+            <button id="rescanBtn" class="ghost-btn" type="button">Rescan</button>
+          </div>
+          <p id="indexSummary" class="small"></p>
+          <p class="hint">One folder and its subfolders. Reads .txt, .md, .docx and text .pdf. Up to 500 files, 25 MB each. Files are read only; the index lives in memory and is rebuilt at startup.</p>
+          <details id="skippedDetails" class="skipped">
+            <summary id="skippedSummary">Skipped files</summary>
+            <ul id="skippedList" class="skipped-list"></ul>
+          </details>
+        </div>
+
+        <div class="setting-card">
+          <div class="card-title">Privacy</div>
+          <label class="check-row">
+            <input id="contentProtection" type="checkbox">
+            <span>Hide overlay from screen sharing</span>
+          </label>
+          <p class="hint">Best effort only. This can stop ordinary screen capture, but it does not hide the overlay from a phone camera, a second camera, or someone in the room. Turn it off only if you understand that.</p>
+          <p class="hint">Audio, heard words, searches and file text stay in memory on this PC. No cloud, accounts, telemetry or update checks.</p>
+        </div>
+
+        <div class="setting-card" id="meaningCard">
+          <div class="card-title">Match by meaning</div>
+          <label class="check-row">
+            <input id="matchByMeaning" type="checkbox">
+            <span>Also match passages that use different words</span>
+          </label>
+          <p id="meaningStatus" class="small"></p>
+          <p class="hint">Match by meaning is optional. To use it: 1. Install Ollama from ollama.com. 2. Run "ollama pull embeddinggemma". Keyword search always works without it.</p>
+        </div>
+
+        <div class="setting-card" id="listeningCard">
+          <div class="card-title">Listening</div>
+          <label class="check-row">
+            <input id="microphone" type="checkbox">
+            <span>Also listen through the microphone (in-person talks)</span>
+          </label>
+          <p id="listeningStatus" class="small"></p>
+          <p class="hint">Off by default. System audio listens to the other side of a call. Audio and words are kept in memory only and cleared on Stop or after 2 minutes. Changing this setting stops listening so you can start again with the new audio source.</p>
+        </div>
+
+        <div class="setting-card">
+          <div class="card-title">Shortcuts</div>
+          <div id="shortcutList" class="shortcut-list"></div>
+          <div class="row gap">
+            <button id="saveShortcutsBtn" class="primary-btn" type="button">Save shortcuts</button>
+          </div>
+          <p id="shortcutSaveMsg" class="small"></p>
+          <p class="hint">Use Electron accelerator names, for example Ctrl+Alt+F9. If another program already uses a shortcut, its row says so here.</p>
+        </div>
+
+        <div class="about-line">
+          <span id="publisher"></span>
+          <span id="contact"></span>
+          <span id="website"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div id="noticeModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+      <div class="eyebrow">Before listening works for the first time</div>
+      <h2 id="noticeTitle">You are responsible for how you use this.</h2>
+      <p>Listening captures the other people on the call. Laws differ from place to place, and some places require everyone's consent. You are responsible for having that consent.</p>
+      <p><strong>Do not use this for exams, tests, or any setting where outside help is not allowed.</strong></p>
+      <p>Audio and heard words stay in memory on this PC. They are discarded when you press Stop or after two minutes. Typed search works without listening.</p>
+      <div class="modal-actions">
+        <button id="noticeCancelBtn" class="ghost-btn" type="button">Not now</button>
+        <button id="noticeAcceptBtn" class="primary-btn" type="button">I understand and accept</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+  <script src="audio.js"></script>
+  <script src="overlay-state.js"></script>
+  <script src="audio-health.js"></script>
+  <script src="meaning-note.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

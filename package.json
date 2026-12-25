@@ -1,0 +1,104 @@
+{
+  "name": "whinchat",
+  "productName": "Whinchat",
+  "version": "1.0.0",
+  "description": "A private, local-only overlay that quotes your own files during a call.",
+  "homepage": "https://ridgepost-labs.net",
+  "author": "Ridgepost Labs <RPL@ridgepost-labs.net>",
+  "license": "MIT",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "test:window": "node test/window-smoke.js",
+    "benchmark": "node test/run-benchmark.js",
+    "build:win": "electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "mammoth": "1.13.1",
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "net.ridgepostlabs.whinchat",
+    "productName": "Whinchat",
+    "copyright": "Copyright © 2026 Ridgepost Labs",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "assets/icon.png",
+      "assets/tray-idle.png",
+      "assets/tray-listening.png",
+      "package.json",
+      "LICENSE",
+      "!node_modules/isarray/test.js",
+      "!node_modules/lop/lib/testing.js",
+      "!node_modules/@napi-rs/**",
+      "!node_modules/**/*.map"
+    ],
+    "extraResources": [
+      {
+        "from": "bin/whisper",
+        "to": "bin/whisper",
+        "filter": [
+          "whisper-server.exe",
+          "whisper.dll",
+          "ggml.dll",
+          "ggml-base.dll",
+          "ggml-cpu-*.dll",
+          "msvcp140.dll",
+          "vcruntime140.dll",
+          "vcruntime140_1.dll",
+          "vcomp140.dll"
+        ]
+      },
+      {
+        "from": "models",
+        "to": "models",
+        "filter": [
+          "ggml-small.en.bin"
+        ]
+      },
+      {
+        "from": "THIRD-PARTY-NOTICES.txt",
+        "to": "THIRD-PARTY-NOTICES.txt"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Whinchat-Setup-${version}.${ext}",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "packElevateHelper": false,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "include": "build/installer.nsh"
+    },
+    "publish": null
+  }
+}
